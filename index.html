@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navigatorul atent – Informatică și TIC, clasa a V-a</title>
+<style>
+  :root{
+    --desk:#1d2b45; --desk2:#14203a; --ink:#1b2333; --muted:#5d6779;
+    --yellow:#ffd23f; --blue:#2f6fed; --green:#1f9d55; --red:#d93838;
+    --chrome:#e9edf3; --tab:#cfd6e2; --line:#cbd2dd;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,system-ui,sans-serif;color:var(--ink);min-height:100vh;
+    background:var(--desk);background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:28px 28px}
+  .wrap{max-width:820px;margin:0 auto;padding:18px 12px 30px}
+  header{display:flex;align-items:center;gap:12px;margin-bottom:14px;color:#fff}
+  .logo{width:44px;height:44px;border-radius:8px;background:var(--yellow);display:grid;place-items:center;font-size:24px;border:3px solid #fff2}
+  h1{margin:0;font-size:24px;letter-spacing:.02em;font-family:ui-monospace,Consolas,"Courier New",monospace}
+  .sub{font-size:13px;color:#b9c6de;font-family:ui-monospace,Consolas,monospace}
+
+  .window{background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 18px 0 -8px var(--desk2),0 20px 50px rgba(0,0,0,.45)}
+  .tabs{display:flex;gap:2px;background:var(--chrome);padding:8px 8px 0;overflow-x:auto}
+  .tabs>span{flex:1;min-width:92px;font-size:12px;font-weight:700;padding:8px 10px;border-radius:7px 7px 0 0;background:var(--tab);color:#5d6779;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tabs>span.done{color:var(--green)}
+  .tabs>span.now{background:#fff;color:var(--ink)}
+  .bar{background:#fff;padding:8px 10px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+  .nav{color:#8a94a6;font-size:16px;letter-spacing:6px}
+  .url{flex:1;background:var(--chrome);border-radius:6px;padding:7px 12px;font-size:14px;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,Consolas,monospace}
+
+  .mission{display:flex;gap:12px;align-items:flex-start;background:#fff8d6;border-bottom:2px dashed #e8c94a;padding:14px 16px}
+  .mission .num{flex:none;font-family:ui-monospace,Consolas,monospace;font-weight:800;background:var(--ink);color:var(--yellow);padding:4px 8px;border-radius:4px;font-size:13px}
+  .context{font-size:18px;font-weight:700;line-height:1.35}
+  .hint{font-size:13px;color:var(--muted);margin-top:2px}
+  .page{padding:16px;min-height:150px;position:relative}
+  .muted{color:var(--muted)}
+
+  .choice{display:block;width:100%;text-align:left;font:inherit;color:inherit;border:1px solid var(--line);border-left:5px solid var(--line);background:#fff;border-radius:6px;padding:12px;margin:8px 0;cursor:pointer;transition:border-color .15s,background .15s}
+  .choice:hover{border-color:var(--blue);background:#f4f8ff}
+  .choice.good{border-color:var(--green);background:#eaf7ef}
+  .choice.bad{border-color:var(--red);background:#fdeeee}
+  .choice[disabled]{cursor:default;opacity:1}
+  .choice[disabled]:not(.good):not(.bad){opacity:.5}
+
+  .addr{display:flex;align-items:center;gap:8px;font-size:16px;font-family:ui-monospace,Consolas,monospace;word-break:break-all}
+  .res-ad{font-size:12px;font-weight:800;color:#7a5b00;background:#fff3c4;padding:1px 6px;border-radius:4px;margin-right:6px}
+  .res-url{font-size:13px;color:#1a7f37}
+  .res-title{font-size:17px;font-weight:700;color:#1a4fbf}
+  .res-desc{font-size:14px;color:var(--muted)}
+  .searchbox{display:flex;gap:6px;margin-bottom:10px}
+  .searchbox div{flex:1;border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+  .searchbox span{background:var(--blue);color:#fff;border-radius:6px;padding:8px 14px}
+
+  .fake-article p{margin:6px 0;height:10px;border-radius:3px;background:#e8ecf2}
+  .popup{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);width:86%;max-width:420px;background:#fff;border:3px solid #ff5a36;border-radius:4px;padding:16px;text-align:center;box-shadow:8px 8px 0 rgba(0,0,0,.25)}
+  .popup h3{margin:4px 0;font-size:20px;color:#ff5a36}
+  .popup .x{position:absolute;top:4px;right:6px;width:22px;height:22px;border:1px solid #bbb;background:#f3f3f3;font-size:11px;cursor:pointer;color:#777}
+  .popup .big{border:0;font:inherit;font-weight:800;font-size:17px;background:#ff5a36;color:#fff;padding:12px 18px;border-radius:4px;margin-top:8px;cursor:pointer;animation:pulse 1s infinite}
+  @keyframes pulse{50%{transform:scale(1.05)}}
+  .popup .x.good,.popup .big.good{outline:4px solid var(--green)}
+  .popup .big.bad{outline:4px solid #000}
+
+  .imgs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .imgcard{padding:0;overflow:hidden;margin:0}
+  .imgcard .pic{height:110px;display:grid;place-items:center;font-size:56px}
+  .imgcard .meta{padding:10px;font-size:14px}
+  .lic{display:inline-block;font-weight:800;font-size:12px;padding:2px 8px;border-radius:4px;margin-top:4px}
+
+  .form label{display:block;font-size:13px;color:var(--muted);margin-top:6px}
+  .form .field{border:1px solid var(--line);border-radius:4px;padding:7px 10px;color:#aab;font-size:14px}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+  .actions .choice{text-align:center;font-weight:700}
+
+  .feedback{display:none;margin:0 16px 16px;border-radius:6px;padding:14px;color:#fff}
+  .feedback.show{display:block;animation:fade .25s}
+  .feedback.ok{background:var(--green)}
+  .feedback.no{background:var(--red)}
+  .feedback h4{margin:0 0 4px;font-size:17px;font-family:ui-monospace,Consolas,monospace}
+  .rule{margin-top:10px;background:var(--yellow);color:var(--ink);border-radius:4px;padding:10px;font-weight:700}
+  .next{display:block;width:100%;margin-top:12px;border:2px solid #fff;font:inherit;font-weight:800;font-size:16px;background:transparent;color:#fff;padding:11px;border-radius:6px;cursor:pointer}
+  .next:hover{background:rgba(255,255,255,.15)}
+  .final .next{border-color:var(--ink);color:var(--ink)}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+
+  .final{padding:20px;text-align:center}
+  .cert{border:3px double var(--ink);padding:18px;border-radius:4px;background:#fffdf3}
+  .badge{font-size:54px}
+  .rules{text-align:left;padding-left:22px}
+  .rules li{margin:8px 0;font-weight:600}
+  footer{text-align:center;font-size:12px;color:#b9c6de;margin-top:16px;font-family:ui-monospace,Consolas,monospace}
+  button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .tabs .short{display:none}
+  @media (max-width:520px){
+    .wrap{padding:12px 8px 24px}
+    h1{font-size:20px}.sub{font-size:11px}.logo{width:38px;height:38px;font-size:20px}
+    .tabs>span{min-width:0;text-align:center;padding:8px 4px}
+    .tabs .full{display:none}.tabs .short{display:inline}
+    .mission{flex-direction:column;gap:6px;padding:12px}
+    .context{font-size:17px}
+    .page{padding:12px}
+    .page.popup-page{min-height:0!important}
+    .popup{position:relative;left:auto;top:auto;transform:none;width:100%;margin-top:-70px}
+    .popup .x{width:30px;height:30px}
+    .choice{padding:13px 11px}
+    .addr{font-size:14px}
+    .imgs{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🧭</div>
+    <div>
+      <h1>Navigatorul atent</h1>
+      <div class="sub">Informatică și TIC · clasa a V-a · Internet</div>
+    </div>
+  </header>
+  <div class="window" id="win"></div>
+  <footer>Simulare didactică: site-urile, adresele și ofertele sunt inventate.</footer>
+</div>
+
+<script>
+const scenes = [
+  {
+    tag:"Adresa site-ului",
+    context:"Doamna profesoară v-a spus să căutați informații pe Wikipedia în limba română: ro.wikipedia.org. Pe care adresă intri?",
+    hint:"Atinge adresa pe care ai deschide-o.",
+    url:"Căutare: wikipedia romana",
+    body:`
+      <button class="choice" data-ok="0"><div class="addr">⚠️ <span>http://ro-wikipedia.org.info-gratis.click</span></div></button>
+      <button class="choice" data-ok="1"><div class="addr">🔒 <span>https://ro.wikipedia.org</span></div></button>`,
+    good:"Exact! Adresa este cea dată de profesoară, iar lacătul 🔒 și „https” arată că legătura cu site-ul este securizată.",
+    bad:"Capcană! Adresa începe la fel, dar site-ul real este cel de la final: „info-gratis.click”. Lipsește și lacătul 🔒.",
+    rule:"Citește adresa site-ului până la capăt și caută lacătul 🔒."
+  },
+  {
+    tag:"Motorul de căutare",
+    context:"Ai de făcut o temă despre Delta Dunării. Pe care rezultat dai click ca să iei informații corecte?",
+    hint:"Atinge rezultatul pe care l-ai deschide.",
+    url:"🔒 https://www.google.com/search?q=delta+dunarii+animale",
+    body:`
+      <div class="searchbox"><div>delta dunarii animale</div><span>🔍</span></div>
+      <button class="choice" data-ok="0"><span class="res-url">forum-discutii-online.net › intrebari</span>
+        <div class="res-title">cineva stie ce animale sunt in delta??</div>
+        <div class="res-desc">„cred ca vreo 50 de pasari si niste crocodili, nu sunt sigur lol”</div></button>
+      <button class="choice" data-ok="1"><span class="res-url">🔒 www.ddbra.ro</span>
+        <div class="res-title">Administrația Rezervației Biosferei Delta Dunării – Biodiversitate</div>
+        <div class="res-desc">Speciile de păsări, pești și mamifere din Rezervația Delta Dunării.</div></button>
+      <button class="choice" data-ok="0"><span class="res-url">blogul-meu-de-vacanta.blogspot.com</span>
+        <div class="res-title">Am fost în Deltă!!! Părerea mea 😎</div>
+        <div class="res-desc">Postat de: anonim · fără surse</div></button>`,
+    good:"Bravo! Ai ales site-ul oficial al instituției care se ocupă de Delta Dunării. Acolo informațiile sunt verificate.",
+    bad:"Atenție! Pe forumuri și pe bloguri fără autor oricine poate scrie orice, chiar și lucruri greșite (în Deltă nu trăiesc crocodili!).",
+    rule:"Pentru teme folosește surse credibile: site-uri oficiale, cu autor cunoscut."
+  },
+  {
+    tag:"Alerta falsă",
+    context:"Citești un articol și apare brusc această fereastră. Ce apeși?",
+    hint:"Atinge butonul pe care l-ai apăsa.",
+    url:"🔒 https://www.stiri-pentru-copii.ro/animale",
+    custom:"popup",
+    good:"Foarte bine! Un site nu poate „vedea” virușii din calculatorul tău. Ai închis fereastra din ✕.",
+    bad:"Oops! Tocmai „curățătorul” descărcat de acolo este, de obicei, virusul. Alertele de acest fel sunt false.",
+    rule:"Închide din ✕ alertele care te sperie. Nu descărca programe din ferestre pop-up."
+  },
+  {
+    tag:"Drepturi de autor",
+    context:"Pentru referatul despre delfini ai găsit un text foarte bun pe un site. Ce faci?",
+    hint:"Atinge ce ai face.",
+    url:"🔒 https://www.lumea-animalelor.ro/delfini",
+    body:`
+      <div style="border:1px solid var(--line);border-radius:6px;padding:10px;font-size:14px;margin-bottom:6px">
+        <b>Delfinii</b> <span class="muted">· de Ana Popescu</span><br>
+        <span class="muted">Delfinii sunt mamifere marine care respiră aer și dorm cu o singură jumătate a creierului…</span><br>
+        <span class="lic" style="background:#fde1e1;color:#a12a2a">© 2026 Lumea animalelor</span>
+      </div>
+      <button class="choice" data-ok="0">📋 Copiez tot textul în referat și îl prezint ca fiind al meu</button>
+      <button class="choice" data-ok="0">✏️ Copiez textul, dar schimb câteva cuvinte ca să nu se observe</button>
+      <button class="choice" data-ok="1">🧠 Scriu cu cuvintele mele ce am înțeles și trec la final sursa (autorul și adresa site-ului)</button>`,
+    good:"Corect! Textul aparține autoarei. Îl poți folosi ca sursă de informare, dar scrii cu cuvintele tale și menționezi de unde ai luat informația.",
+    bad:"Nu e corect! Textul aparține autoarei. Dacă îl copiezi (chiar și cu câteva cuvinte schimbate) fără să spui sursa, e ca și cum l-ai fura.",
+    rule:"Respectă drepturile de autor: scrie cu cuvintele tale și menționează sursa."
+  },
+  {
+    tag:"Permisiunile aplicației",
+    context:"Ai instalat un joc cu mașini, iar la prima pornire îți apare acest mesaj. Ce apeși?",
+    hint:"Atinge butonul pe care l-ai apăsa.",
+    url:"🔒 https://www.super-racer-3d.com/joaca",
+    body:`
+      <div style="max-width:380px;margin:0 auto;border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 6px 18px rgba(0,0,0,.12)">
+        <div style="font-size:34px;text-align:center">🏎️</div>
+        <div style="text-align:center;font-weight:800;margin:4px 0 8px">„Super Racer 3D” cere acces la:</div>
+        <div style="font-size:15px;line-height:1.9">👥 Contactele tale<br>📍 Locația ta exactă<br>🎤 Microfon<br>📷 Cameră</div>
+        <div class="actions">
+          <button class="choice" data-ok="0">✅ Accept tot</button>
+          <button class="choice" data-ok="1">🙅 Refuz și întreb un părinte</button>
+        </div>
+      </div>`,
+    good:"Excelent! Un joc cu mașini nu are nevoie de contactele, locația, microfonul sau camera ta. Un adult te poate ajuta să decizi.",
+    bad:"Periculos! Așa jocul ar putea afla unde locuiești, pe cine cunoști și chiar te-ar putea asculta sau filma.",
+    rule:"Nu da aplicațiilor acces la date de care nu au nevoie. Când ai dubii, întreabă un adult."
+  }
+];
+
+let i = 0, score = 0;
+const win = document.getElementById('win');
+
+function tabs(){
+  return `<div class="tabs">${scenes.map((sc,k)=>
+    `<span class="${k<i?'done':k===i?'now':''}"><span class="full">${k<i?'✔ ':''}${sc.tag}</span><span class="short">${k<i?'✔':k+1}</span></span>`).join('')}</div>`;
+}
+
+function render(){
+  if(i>=scenes.length) return renderFinal();
+  const s = scenes[i];
+  let page = s.body || '';
+  if(s.custom==='popup'){
+    page = `<div class="fake-article"><b>Cum dorm delfinii?</b>
+      <p style="width:95%"></p><p style="width:88%"></p><p style="width:92%"></p><p style="width:70%"></p>
+      <p style="width:90%"></p><p style="width:80%"></p><p style="width:60%"></p><p style="width:85%"></p></div>
+      <div class="popup">
+        <button class="x" data-ok="1" aria-label="Închide">✕</button>
+        <div style="font-size:34px">⚠️🦠</div>
+        <h3>ATENȚIE! CALCULATORUL TĂU ESTE INFECTAT!</h3>
+        <div>Am găsit <b>5 viruși</b> periculoși. Descarcă acum curățătorul gratuit, altfel îți pierzi toate fișierele!</div>
+        <button class="big" data-ok="0">⬇ DESCARCĂ CURĂȚĂTORUL</button>
+      </div>`;
+  }
+  win.innerHTML = tabs() + `
+    <div class="bar"><span class="nav">←→⟳</span><div class="url">${s.url}</div></div>
+    <div class="mission"><span class="num">MISIUNEA ${i+1}/${scenes.length}</span>
+      <div><div class="context">${s.context}</div><div class="hint">${s.hint}</div></div></div>
+    <div class="page${s.custom==='popup'?' popup-page':''}" style="${s.custom==='popup'?'min-height:310px':''}">${page}</div>
+    <div class="feedback" id="fb"></div>`;
+  win.querySelectorAll('[data-ok]').forEach(b=>b.addEventListener('click',()=>choose(b)));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function choose(btn){
+  const s = scenes[i], ok = btn.dataset.ok==='1';
+  if(ok) score++;
+  win.querySelectorAll('[data-ok]').forEach(b=>{
+    b.disabled = true;
+    if(b.dataset.ok==='1') b.classList.add('good');
+  });
+  if(!ok) btn.classList.add('bad');
+  const fb = document.getElementById('fb');
+  fb.className = 'feedback show ' + (ok?'ok':'no');
+  fb.innerHTML = `<h4>${ok?'✔ ALEGERE SIGURĂ':'✖ ALEGERE RISCANTĂ'}</h4>
+    <div>${ok?s.good:s.bad}</div>
+    <div class="rule">📌 ${s.rule}</div>
+    <button class="next" onclick="i++;render()">${i<scenes.length-1?'Misiunea următoare →':'Vezi rezultatul →'}</button>`;
+  fb.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function renderFinal(){
+  const msg = score===5?'Felicitări, ești un navigator atent!':score>=3?'Aproape gata! Mai recitește regulile.':'Mai încearcă o dată, cu regulile în minte.';
+  win.innerHTML = tabs().replace(/class="(now)?"/g,'class="done"') + `
+    <div class="bar"><span class="nav">←→⟳</span><div class="url">🔒 https://navigatorul-atent/certificat</div></div>
+    <div class="final"><div class="cert">
+      <div class="badge">${score===5?'🏅':'🧭'}</div>
+      <h2 style="margin:6px 0">Ai ales sigur în ${score} din ${scenes.length} misiuni</h2>
+      <div class="muted">${msg}</div>
+      <h3 style="margin-top:18px;text-align:left">Regulile navigatorului atent</h3>
+      <ol class="rules">${scenes.map(s=>`<li>${s.rule}</li>`).join('')}</ol>
+    </div>
+    <button class="next" onclick="i=0;score=0;render()">↺ Încearcă din nou</button></div>`;
+}
+
+render();
+</script>
+</body>
+</html>
